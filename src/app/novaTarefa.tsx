@@ -1,13 +1,15 @@
+import { addDoc, collection } from "firebase/firestore";
 import { useFormik } from "formik";
 import {
-    Alert,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import * as Yup from "yup";
+import { db } from "../services/firebase";
 
 const schema = Yup.object({
   titulo: Yup.string()
@@ -20,9 +22,23 @@ export default function NovaTarefa() {
   const formik = useFormik({
     initialValues: { titulo: "", descricao: "" },
     validationSchema: schema,
-    onSubmit: (values) => {
-      Alert.alert("Tarefa criada!", `Título: ${values.titulo}`);
-      formik.resetForm();
+    onSubmit: async (values) => {
+      try {
+        await addDoc(collection(db, "tarefas"), {
+          titulo: values.titulo,
+          descricao: values.descricao,
+          status: "pendente",
+          criadoEm: new Date().toISOString(),
+        });
+        Alert.alert(
+          "✅ Salvo!",
+          `Tarefa "${values.titulo}" salva no Firebase.`,
+        );
+        formik.resetForm();
+      } catch (error) {
+        Alert.alert("Erro", "Não foi possível salvar a tarefa.");
+        console.error(error);
+      }
     },
   });
 

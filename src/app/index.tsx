@@ -1,20 +1,52 @@
 import { useRouter } from "expo-router";
+import { collection, onSnapshot } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { db } from "../services/firebase";
 
-const tarefas = [
-  { id: "1", titulo: "Estudar React Native", status: "pendente" },
-  { id: "2", titulo: "Fazer exercícios", status: "concluida" },
-  { id: "3", titulo: "Ler documentação", status: "pendente" },
-];
+type Tarefa = {
+  id: string;
+  titulo: string;
+  status: string;
+};
 
 export default function Home() {
   const router = useRouter();
+  const [tarefas, setTarefas] = useState<Tarefa[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "tarefas"), (snapshot) => {
+      const dados = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        titulo: doc.data().titulo,
+        status: doc.data().status,
+      }));
+      setTarefas(dados);
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  if (loading) {
+    return (
+      <View
+        style={[
+          styles.container,
+          { justifyContent: "center", alignItems: "center" },
+        ]}
+      >
+        <ActivityIndicator size="large" color="#6C63FF" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -22,6 +54,11 @@ export default function Home() {
       <FlatList
         data={tarefas}
         keyExtractor={(item) => item.id}
+        ListEmptyComponent={
+          <Text style={{ color: "#888", textAlign: "center", marginTop: 40 }}>
+            Nenhuma tarefa cadastrada.
+          </Text>
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.card}

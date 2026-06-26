@@ -15,18 +15,27 @@ export default function Layout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Tarefas",
+          title: "Início",
           tabBarIcon: ({ color }) => (
-            <Ionicons name="list" size={22} color={color} />
+            <Ionicons name="wallet" size={22} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="novaTarefa"
+        name="novaTransacao"
         options={{
-          title: "Nova Tarefa",
+          title: "Nova",
           tabBarIcon: ({ color }) => (
             <Ionicons name="add-circle" size={22} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="historico"
+        options={{
+          title: "Histórico",
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="time" size={22} color={color} />
           ),
         }}
       />
@@ -36,15 +45,6 @@ export default function Layout() {
           title: "Categorias",
           tabBarIcon: ({ color }) => (
             <Ionicons name="grid" size={22} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="concluidas"
-        options={{
-          title: "Concluídas",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="checkmark-done" size={22} color={color} />
           ),
         }}
       />
@@ -61,15 +61,7 @@ export default function Layout() {
         name="detalhes"
         options={{ href: null, title: "Detalhes" }}
       />
-      <Tabs.Screen
-        name="sobre"
-        options={{
-          title: "Sobre",
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="information-circle" size={22} color={color} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="sobre" options={{ href: null, title: "Sobre" }} />
     </Tabs>
   );
 }

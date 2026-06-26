@@ -1,27 +1,42 @@
+import { collection, onSnapshot } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { db } from "../services/firebase";
 
 export default function Perfil() {
+  const [transacoes, setTransacoes] = useState<any[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "transacoes"), (snapshot) => {
+      setTransacoes(snapshot.docs.map((doc) => doc.data()));
+    });
+    return unsubscribe;
+  }, []);
+
+  const totalGastos = transacoes.filter((t) => t.tipo === "gasto").length;
+  const totalEntradas = transacoes.filter((t) => t.tipo === "entrada").length;
+
   return (
     <View style={styles.container}>
       <View style={styles.avatar}>
         <Text style={styles.avatarTexto}>A</Text>
       </View>
       <Text style={styles.nome}>Aramis</Text>
-      <Text style={styles.cargo}>Backend Developer</Text>
+      <Text style={styles.cargo}>Gestor Financeiro Pessoal</Text>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Email</Text>
-        <Text style={styles.valor}>aramis@email.com</Text>
+        <Text style={styles.label}>Total de gastos registrados</Text>
+        <Text style={styles.valor}>{totalGastos}</Text>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Tarefas criadas</Text>
-        <Text style={styles.valor}>3</Text>
+        <Text style={styles.label}>Total de entradas registradas</Text>
+        <Text style={styles.valor}>{totalEntradas}</Text>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Tarefas concluídas</Text>
-        <Text style={styles.valor}>1</Text>
+        <Text style={styles.label}>Total de transações</Text>
+        <Text style={styles.valor}>{transacoes.length}</Text>
       </View>
     </View>
   );

@@ -1,26 +1,48 @@
+import { collection, onSnapshot } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
+import { db } from "../services/firebase";
 
-const categorias = [
-  { id: "1", nome: "Estudos", icone: "📚", total: 2 },
-  { id: "2", nome: "Saúde", icone: "💪", total: 1 },
-  { id: "3", nome: "Trabalho", icone: "💼", total: 4 },
-  { id: "4", nome: "Pessoal", icone: "🏠", total: 3 },
-  { id: "5", nome: "Finanças", icone: "💰", total: 2 },
+const listaCategorias = [
+  { id: "1", nome: "Alimentação", icone: "🍔" },
+  { id: "2", nome: "Transporte", icone: "🚗" },
+  { id: "3", nome: "Saúde", icone: "💊" },
+  { id: "4", nome: "Lazer", icone: "🎮" },
+  { id: "5", nome: "Moradia", icone: "🏠" },
+  { id: "6", nome: "Educação", icone: "📚" },
+  { id: "7", nome: "Outros", icone: "📦" },
 ];
 
 export default function Categorias() {
+  const [transacoes, setTransacoes] = useState<any[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "transacoes"), (snapshot) => {
+      setTransacoes(snapshot.docs.map((doc) => doc.data()));
+    });
+    return unsubscribe;
+  }, []);
+
+  const totalPorCategoria = (nome: string) => {
+    return transacoes
+      .filter((t) => t.categoria === nome && t.tipo === "gasto")
+      .reduce((acc, t) => acc + t.valor, 0);
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Categorias</Text>
+      <Text style={styles.header}>Gastos por Categoria</Text>
       <FlatList
-        data={categorias}
+        data={listaCategorias}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Text style={styles.icone}>{item.icone}</Text>
-            <View>
+            <View style={styles.info}>
               <Text style={styles.nome}>{item.nome}</Text>
-              <Text style={styles.total}>{item.total} tarefas</Text>
+              <Text style={styles.total}>
+                R$ {totalPorCategoria(item.nome).toFixed(2)}
+              </Text>
             </View>
           </View>
         )}
@@ -42,6 +64,12 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   icone: { fontSize: 28 },
-  nome: { color: "#fff", fontSize: 16 },
-  total: { color: "#888", fontSize: 12, marginTop: 2 },
+  info: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  nome: { color: "#fff", fontSize: 15 },
+  total: { color: "#ff6b6b", fontSize: 15, fontWeight: "bold" },
 });
